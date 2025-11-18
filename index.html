@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>People Stack - Personal CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger-color: #dc2626;
+            --danger-hover: #b91c1c;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --border-color: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-stale: #fef3c7;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        button, .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: var(--danger-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #f3f4f6;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        button:disabled, .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg-primary);
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.375rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Contacts Grid */
+        .contacts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .contacts-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .contact-card {
+            background-color: var(--bg-primary);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .contact-card.stale {
+            background-color: var(--bg-stale);
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .stale-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: var(--warning-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+
+        .contact-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .contact-company {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .contact-info {
+            margin-bottom: 0.75rem;
+        }
+
+        .contact-info-item {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            word-break: break-all;
+        }
+
+        .contact-last-contacted {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-style: italic;
+        }
+
+        .contact-notes {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background-color: var(--bg-secondary);
+            border-radius: 0.25rem;
+            max-height: 60px;
+            overflow-y: auto;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 2rem;
+            height: 2rem;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        /* Alert/Error Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            color: var(--danger-color);
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background-color: #f0fdf4;
+            color: var(--success-color);
+            border: 1px solid #bbf7d0;
+        }
+
+        /* CSV Import Section */
+        .import-section {
+            background-color: var(--bg-primary);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .import-section h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Interactions */
+        .interactions-list {
+            margin-top: 1rem;
+        }
+
+        .interaction-item {
+            padding: 0.75rem;
+            background-color: var(--bg-secondary);
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8125rem;
+        }
+
+        .interaction-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .interaction-type {
+            text-transform: capitalize;
+            color: var(--primary-color);
+        }
+
+        .interaction-date {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .interaction-summary {
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                text-align: center;
+            }
+
+            .header-actions {
+                flex-direction: column;
+            }
+
+            main {
+                padding: 0 1rem;
+                margin: 1rem auto;
+            }
+
+            .contacts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 0.5rem;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal active">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>People Stack - Login</h2>
+            </div>
+            <div class="modal-body">
+                <div id="passwordError" class="alert alert-error hidden"></div>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label for="passwordInput">Enter Password</label>
+                        <input type="password" id="passwordInput" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="hidden">
+        <header>
+            <div class="header-content">
+                <h1>People Stack</h1>
+                <div class="header-actions">
+                    <button id="addContactBtn" class="btn btn-primary">+ Add Contact</button>
+                    <button id="importCsvBtn" class="btn btn-secondary">Import CSV</button>
+                    <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- CSV Import Section -->
+            <div id="importSection" class="import-section hidden">
+                <h3>Import Contacts from CSV</h3>
+                <div id="importError" class="alert alert-error hidden"></div>
+                <div id="importSuccess" class="alert alert-success hidden"></div>
+
+                <div class="form-group">
+                    <label for="csvFile">Upload CSV File</label>
+                    <input type="file" id="csvFile" accept=".csv">
+                </div>
+
+                <div class="form-group">
+                    <label for="csvText">Or Paste CSV Data</label>
+                    <textarea id="csvText" rows="6" placeholder="name,email,phone,company,notes&#10;John Doe,john@example.com,123-456-7890,Acme Corp,Notes here"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem;">
+                    <button id="processImportBtn" class="btn btn-primary">Import Contacts</button>
+                    <button id="cancelImportBtn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Contacts Section -->
+            <div class="contacts-header">
+                <h2>Contacts (<span id="contactCount">0</span>)</h2>
+            </div>
+
+            <div id="contactsContainer">
+                <div class="spinner"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Contact Modal -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="contactModalTitle">Add Contact</h2>
+                <button class="close-btn" onclick="closeContactModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="contactFormError" class="alert alert-error hidden"></div>
+                <form id="contactForm">
+                    <input type="hidden" id="contactId">
+
+                    <div class="form-group">
+                        <label for="contactName">Name *</label>
+                        <input type="text" id="contactName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactEmail">Email</label>
+                        <input type="email" id="contactEmail">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactPhone">Phone</label>
+                        <input type="tel" id="contactPhone">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactCompany">Company</label>
+                        <input type="text" id="contactCompany">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactNotes">Notes</label>
+                        <textarea id="contactNotes" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeContactModal()">Cancel</button>
+                <button id="saveContactBtn" class="btn btn-primary">Save Contact</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Interaction Modal -->
+    <div id="interactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Log Interaction</h2>
+                <button class="close-btn" onclick="closeInteractionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="interactionFormError" class="alert alert-error hidden"></div>
+                <div id="currentContactName" class="mb-1" style="font-weight: 600;"></div>
+
+                <form id="interactionForm">
+                    <input type="hidden" id="interactionContactId">
+
+                    <div class="form-group">
+                        <label for="interactionType">Type *</label>
+                        <select id="interactionType" required>
+                            <option value="call">Call</option>
+                            <option value="email">Email</option>
+                            <option value="meeting">Meeting</option>
+                            <option value="note">Note</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interactionDate">Date *</label>
+                        <input type="date" id="interactionDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interactionSummary">Summary *</label>
+                        <textarea id="interactionSummary" rows="3" required></textarea>
+                    </div>
+                </form>
+
+                <!-- Interaction History -->
+                <div id="interactionHistory" class="interactions-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeInteractionModal()">Cancel</button>
+                <button id="saveInteractionBtn" class="btn btn-primary">Log Interaction</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'https://clouedo.com/privatecrm/api';
+        const STALE_DAYS = 90;
+
+        // State
+        let authPassword = null;
+        let contacts = [];
+        let currentEditingContactId = null;
+        let currentInteractionContactId = null;
+
+        // Utility Functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function showError(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.classList.remove('hidden');
+        }
+
+        function hideError(elementId) {
+            const el = document.getElementById(elementId);
+            el.classList.add('hidden');
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Never';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function getDaysSinceContact(dateString) {
+            if (!dateString) return Infinity;
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        function isStale(dateString) {
+            return getDaysSinceContact(dateString) >= STALE_DAYS;
+        }
+
+        // API Functions
+        async function apiRequest(endpoint, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                'Password': authPassword,
+                ...options.headers
+            };
+
+            const config = {
+                ...options,
+                headers
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+
+                if (response.status === 401 || response.status === 403) {
+                    handleLogout();
+                    throw new Error('Authentication failed. Please login again.');
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || `Request failed with status ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Request Error:', error);
+                throw error;
+            }
+        }
+
+        async function fetchContacts() {
+            return await apiRequest('/contacts');
+        }
+
+        async function createContact(contactData) {
+            return await apiRequest('/contacts', {
+                method: 'POST',
+                body: JSON.stringify(contactData)
+            });
+        }
+
+        async function updateContact(id, contactData) {
+            return await apiRequest(`/contacts/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(contactData)
+            });
+        }
+
+        async function deleteContact(id) {
+            return await apiRequest(`/contacts/${id}`, {
+                method: 'DELETE'
+            });
+        }
+
+        async function importContacts(contactsArray) {
+            return await apiRequest('/contacts/import', {
+                method: 'POST',
+                body: JSON.stringify({ contacts: contactsArray })
+            });
+        }
+
+        async function createInteraction(interactionData) {
+            return await apiRequest('/interactions', {
+                method: 'POST',
+                body: JSON.stringify(interactionData)
+            });
+        }
+
+        async function fetchInteractions(contactId) {
+            return await apiRequest(`/contacts/${contactId}/interactions`);
+        }
+
+        // Authentication
+        async function handleLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('passwordInput').value;
+
+            if (!password) {
+                showError('passwordError', 'Please enter a password');
+                return;
+            }
+
+            hideError('passwordError');
+            showLoading();
+
+            try {
+                authPassword = password;
+
+                // Test authentication by fetching contacts
+                await fetchContacts();
+
+                // Store password in session storage
+                sessionStorage.setItem('authPassword', password);
+
+                // Show app
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('appContainer').classList.remove('hidden');
+
+                // Load contacts
+                await loadContacts();
+            } catch (error) {
+                showError('passwordError', 'Invalid password. Please try again.');
+                authPassword = null;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function handleLogout() {
+            authPassword = null;
+            sessionStorage.removeItem('authPassword');
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('passwordInput').value = '';
+            contacts = [];
+        }
+
+        // Contact Management
+        async function loadContacts() {
+            showLoading();
+            try {
+                const data = await fetchContacts();
+                contacts = data.contacts || [];
+
+                // Sort by last contacted date (oldest first)
+                contacts.sort((a, b) => {
+                    const dateA = a.last_contacted_date ? new Date(a.last_contacted_date) : new Date(0);
+                    const dateB = b.last_contacted_date ? new Date(b.last_contacted_date) : new Date(0);
+                    return dateA - dateB;
+                });
+
+                renderContacts();
+            } catch (error) {
+                document.getElementById('contactsContainer').innerHTML = `
+                    <div class="empty-state">
+                        <h3>Error Loading Contacts</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderContacts() {
+            const container = document.getElementById('contactsContainer');
+            document.getElementById('contactCount').textContent = contacts.length;
+
+            if (contacts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No Contacts Yet</h3>
+                        <p>Add your first contact to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = `
+                <div class="contacts-grid">
+                    ${contacts.map(contact => `
+                        <div class="contact-card ${isStale(contact.last_contacted_date) ? 'stale' : ''}">
+                            ${isStale(contact.last_contacted_date) ? '<span class="stale-badge">FOLLOW UP</span>' : ''}
+
+                            <div class="contact-name">${escapeHtml(contact.name)}</div>
+
+                            ${contact.company ? `<div class="contact-company">${escapeHtml(contact.company)}</div>` : ''}
+
+                            <div class="contact-info">
+                                ${contact.email ? `<div class="contact-info-item">📧 ${escapeHtml(contact.email)}</div>` : ''}
+                                ${contact.phone ? `<div class="contact-info-item">📞 ${escapeHtml(contact.phone)}</div>` : ''}
+                            </div>
+
+                            <div class="contact-last-contacted">
+                                Last contacted: ${formatDate(contact.last_contacted_date)}
+                                ${contact.last_contacted_date ? ` (${getDaysSinceContact(contact.last_contacted_date)} days ago)` : ''}
+                            </div>
+
+                            ${contact.notes ? `<div class="contact-notes">${escapeHtml(contact.notes)}</div>` : ''}
+
+                            <div class="contact-actions">
+                                <button class="btn btn-primary btn-small" onclick="openInteractionModal(${contact.id}, '${escapeHtml(contact.name)}')">
+                                    Log Interaction
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="editContact(${contact.id})">
+                                    Edit
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="confirmDeleteContact(${contact.id}, '${escapeHtml(contact.name)}')">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return String(text || '').replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function openAddContactModal() {
+            currentEditingContactId = null;
+            document.getElementById('contactModalTitle').textContent = 'Add Contact';
+            document.getElementById('contactForm').reset();
+            document.getElementById('contactId').value = '';
+            hideError('contactFormError');
+            document.getElementById('contactModal').classList.add('active');
+        }
+
+        function editContact(contactId) {
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            currentEditingContactId = contactId;
+            document.getElementById('contactModalTitle').textContent = 'Edit Contact';
+            document.getElementById('contactId').value = contact.id;
+            document.getElementById('contactName').value = contact.name || '';
+            document.getElementById('contactEmail').value = contact.email || '';
+            document.getElementById('contactPhone').value = contact.phone || '';
+            document.getElementById('contactCompany').value = contact.company || '';
+            document.getElementById('contactNotes').value = contact.notes || '';
+            hideError('contactFormError');
+            document.getElementById('contactModal').classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').classList.remove('active');
+            currentEditingContactId = null;
+        }
+
+        async function saveContact() {
+            const name = document.getElementById('contactName').value.trim();
+
+            if (!name) {
+                showError('contactFormError', 'Name is required');
+                return;
+            }
+
+            const contactData = {
+                name,
+                email: document.getElementById('contactEmail').value.trim(),
+                phone: document.getElementById('contactPhone').value.trim(),
+                company: document.getElementById('contactCompany').value.trim(),
+                notes: document.getElementById('contactNotes').value.trim()
+            };
+
+            hideError('contactFormError');
+            showLoading();
+
+            try {
+                if (currentEditingContactId) {
+                    await updateContact(currentEditingContactId, contactData);
+                } else {
+                    await createContact(contactData);
+                }
+
+                closeContactModal();
+                await loadContacts();
+            } catch (error) {
+                showError('contactFormError', error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function confirmDeleteContact(contactId, contactName) {
+            if (!confirm(`Are you sure you want to delete ${contactName}? This action cannot be undone.`)) {
+                return;
+            }
+
+            showLoading();
+            try {
+                await deleteContact(contactId);
+                await loadContacts();
+            } catch (error) {
+                alert(`Error deleting contact: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Interaction Management
+        async function openInteractionModal(contactId, contactName) {
+            currentInteractionContactId = contactId;
+            document.getElementById('currentContactName').textContent = `Contact: ${contactName}`;
+            document.getElementById('interactionContactId').value = contactId;
+            document.getElementById('interactionForm').reset();
+
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('interactionDate').value = today;
+
+            hideError('interactionFormError');
+            document.getElementById('interactionModal').classList.add('active');
+
+            // Load interaction history
+            await loadInteractionHistory(contactId);
+        }
+
+        function closeInteractionModal() {
+            document.getElementById('interactionModal').classList.remove('active');
+            currentInteractionContactId = null;
+        }
+
+        async function loadInteractionHistory(contactId) {
+            const container = document.getElementById('interactionHistory');
+            container.innerHTML = '<div class="spinner" style="width: 1.5rem; height: 1.5rem; border-width: 2px;"></div>';
+
+            try {
+                const data = await fetchInteractions(contactId);
+                const interactions = data.interactions || [];
+
+                if (interactions.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 1rem;">No interactions yet.</p>';
+                    return;
+                }
+
+                const html = `
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem; font-size: 1rem;">Interaction History</h4>
+                    ${interactions.map(interaction => `
+                        <div class="interaction-item">
+                            <div class="interaction-header">
+                                <span class="interaction-type">${escapeHtml(interaction.type)}</span>
+                                <span class="interaction-date">${formatDate(interaction.date)}</span>
+                            </div>
+                            <div class="interaction-summary">${escapeHtml(interaction.summary)}</div>
+                        </div>
+                    `).join('')}
+                `;
+
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<p style="color: var(--danger-color); font-size: 0.875rem; margin-top: 1rem;">Error loading interactions: ${error.message}</p>`;
+            }
+        }
+
+        async function saveInteraction() {
+            const contactId = document.getElementById('interactionContactId').value;
+            const type = document.getElementById('interactionType').value;
+            const date = document.getElementById('interactionDate').value;
+            const summary = document.getElementById('interactionSummary').value.trim();
+
+            if (!type || !date || !summary) {
+                showError('interactionFormError', 'All fields are required');
+                return;
+            }
+
+            const interactionData = {
+                contact_id: parseInt(contactId),
+                type,
+                date,
+                summary
+            };
+
+            hideError('interactionFormError');
+            showLoading();
+
+            try {
+                await createInteraction(interactionData);
+                closeInteractionModal();
+                await loadContacts(); // Reload to update last_contacted_date
+            } catch (error) {
+                showError('interactionFormError', error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // CSV Import
+        function openImportSection() {
+            document.getElementById('importSection').classList.remove('hidden');
+            hideError('importError');
+            hideError('importSuccess');
+            document.getElementById('csvFile').value = '';
+            document.getElementById('csvText').value = '';
+        }
+
+        function closeImportSection() {
+            document.getElementById('importSection').classList.add('hidden');
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            if (lines.length < 2) {
+                throw new Error('CSV must contain at least a header row and one data row');
+            }
+
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            const contacts = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                if (values.length === 0) continue;
+
+                const contact = {};
+                headers.forEach((header, index) => {
+                    if (values[index]) {
+                        contact[header] = values[index].trim();
+                    }
+                });
+
+                // Validate required fields
+                if (contact.name) {
+                    contacts.push(contact);
+                }
+            }
+
+            return contacts;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current);
+
+            return result.map(v => v.replace(/^"|"$/g, ''));
+        }
+
+        async function processImport() {
+            hideError('importError');
+            hideError('importSuccess');
+
+            let csvText = document.getElementById('csvText').value.trim();
+            const csvFile = document.getElementById('csvFile').files[0];
+
+            // Read file if uploaded
+            if (csvFile) {
+                try {
+                    csvText = await readFile(csvFile);
+                } catch (error) {
+                    showError('importError', 'Error reading file: ' + error.message);
+                    return;
+                }
+            }
+
+            if (!csvText) {
+                showError('importError', 'Please upload a CSV file or paste CSV data');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const contactsToImport = parseCSV(csvText);
+
+                if (contactsToImport.length === 0) {
+                    throw new Error('No valid contacts found in CSV');
+                }
+
+                await importContacts(contactsToImport);
+
+                const successEl = document.getElementById('importSuccess');
+                successEl.textContent = `Successfully imported ${contactsToImport.length} contact(s)!`;
+                successEl.classList.remove('hidden');
+
+                document.getElementById('csvText').value = '';
+                document.getElementById('csvFile').value = '';
+
+                setTimeout(() => {
+                    closeImportSection();
+                }, 2000);
+
+                await loadContacts();
+            } catch (error) {
+                showError('importError', error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(new Error('Failed to read file'));
+                reader.readAsText(file);
+            });
+        }
+
+        // Event Listeners
+        document.getElementById('passwordForm').addEventListener('submit', handleLogin);
+        document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+        document.getElementById('addContactBtn').addEventListener('click', openAddContactModal);
+        document.getElementById('saveContactBtn').addEventListener('click', saveContact);
+        document.getElementById('importCsvBtn').addEventListener('click', openImportSection);
+        document.getElementById('processImportBtn').addEventListener('click', processImport);
+        document.getElementById('cancelImportBtn').addEventListener('click', closeImportSection);
+        document.getElementById('saveInteractionBtn').addEventListener('click', saveInteraction);
+
+        // Close modals on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeContactModal();
+                closeInteractionModal();
+            }
+        });
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check for stored password
+            const storedPassword = sessionStorage.getItem('authPassword');
+            if (storedPassword) {
+                authPassword = storedPassword;
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('appContainer').classList.remove('hidden');
+                loadContacts();
+            }
+        });
+    </script>
+</body>
+</html>
